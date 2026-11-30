@@ -4,7 +4,7 @@
     "kakao": "https://open.kakao.com/여기에-카카오톡-주소",
     "x": "https://x.com/여기에-아이디",
     "reviewForm": "https://forms.gle/여기에-후기작성-구글폼-주소",
-    "formLink": "",
+    "formLink": "https://script.google.com/macros/s/AKfycby4KI9Pk-grr2ur3khtyUypPrLEo4PJZnX2h_1m3qqKTqc-6rkWbJHfJRL5-6mxs249dg/exec",
     "maxPerRound": 15,
     "popup": {
       "enabled": true,
