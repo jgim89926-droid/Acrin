@@ -193,6 +193,18 @@ section.sec.gray{background:var(--bg-2)}
 .img-prev img{width:100%;height:100%;object-fit:cover;object-position:top}
 .img-prev button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:1}
 .img-add{align-self:flex-start;cursor:pointer}
+.rv-lead{font-size:14px;color:var(--ink-2);margin-bottom:16px}
+.star-pick{display:flex;gap:4px;margin-top:4px}
+.star-pick button{font-size:30px;line-height:1;color:#d5d5d5;width:44px;height:44px}
+.star-pick button.on{color:var(--berry)}
+.rv-pending{display:grid;gap:12px}
+.rv-pend{border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:8px}
+.rv-pend .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
+.rv-pend .top b{color:var(--ink);font-size:14.5px}
+.rv-pend p{font-size:14px;white-space:pre-wrap}
+.rv-pend .imgs{display:flex;gap:6px}
+.rv-pend .imgs img{width:72px;height:72px;object-fit:cover;object-position:top;border-radius:4px;border:1px solid var(--line)}
+.rv-pend .acts{display:flex;gap:8px}
 @media (max-width:720px){.rv-vendors{grid-template-columns:repeat(3,minmax(0,1fr))}.rv-vendors button:nth-child(4){border-left:0}.rv-vendors button:nth-child(n+4){border-top:1px solid var(--line)}}
 
 /* faq */
@@ -578,6 +590,43 @@ footer .copy{margin-top:18px;color:#666}
 </div>
 
 <!-- 첫 방문 팝업 -->
+<!-- 고객 후기 작성 (예매 완료 고객만) -->
+<div class="modal" id="rvModal">
+  <div class="modal-box apply-box">
+    <div class="mh"><b>후기 작성</b><button type="button" onclick="closeModal('rvModal')" aria-label="닫기">✕</button></div>
+    <form class="mb" id="rvStep1" novalidate>
+      <p class="rv-lead">아크린 티켓에서 <b>예매가 완료된 분</b>만 후기를 남길 수 있어요.<br>신청할 때 적은 이름과 연락처로 확인해 주세요.</p>
+      <div class="fgrid">
+        <label class="fl">이름<input id="cvName" autocomplete="name"></label>
+        <label class="fl">연락처<input id="cvPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" autocomplete="tel"></label>
+      </div>
+      <p class="a-err" id="cvErr1"></p>
+      <button class="btn btn-dark" style="width:100%" id="cvCheck">예매 내역 확인</button>
+    </form>
+    <form class="mb" id="rvStep2" novalidate hidden>
+      <label class="fl full">후기를 남길 공연<select id="cvShow"></select></label>
+      <div class="fl" style="margin-top:14px">별점
+        <div class="star-pick" id="cvStars"></div>
+      </div>
+      <label class="fl full" style="margin-top:14px">후기 내용<textarea id="cvText" maxlength="1000" placeholder="진행 과정, 상담, 결과는 어땠나요?"></textarea></label>
+      <div class="fl full" style="margin-top:14px">사진 <span class="hint">(선택 · 최대 3장)</span>
+        <div class="img-prev" id="cvImgPrev"></div>
+        <label class="btn btn-line btn-sm img-add" id="cvImgAdd">+ 사진 추가<input type="file" id="cvImgs" accept="image/*" multiple hidden></label>
+      </div>
+      <input type="text" id="cvWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <label class="agree"><input type="checkbox" id="cvAgree"><span>후기는 확인 후 게시되며, 이름은 <b id="cvMask">김**</b>처럼 가려서 보여요.<small>사진에 다른 사람의 이름·연락처가 보이지 않게 해 주세요.</small></span></label>
+      <p class="a-err" id="cvErr2"></p>
+      <button class="btn btn-berry" style="width:100%" id="cvSubmit">후기 보내기</button>
+    </form>
+    <div class="mb apply-done" id="rvDone" hidden>
+      <div class="ad-check">✓</div>
+      <h3>후기가 접수됐어요</h3>
+      <p>소중한 후기 감사합니다. 확인 후 사이트에 게시해 드릴게요.</p>
+      <button type="button" class="btn btn-line" style="width:100%" onclick="closeModal('rvModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal lightbox" id="imgView" onclick="closeModal('imgView')"><img id="imgViewImg" alt="후기 사진"><button type="button" class="lb-close" aria-label="닫기">✕</button></div>
 
 <div class="modal" id="eventPopup">
@@ -647,6 +696,11 @@ footer .copy{margin-top:18px;color:#666}
 
     <!-- 후기 관리 -->
     <div class="adm-panel" data-panel="reviews" hidden>
+      <div class="adm-card">
+        <h3>고객이 보낸 후기 <small>예매 완료 고객이 사이트에서 남긴 후기 · 승인하면 아래 목록에 들어가요</small>
+          <span style="margin-left:auto"><button type="button" class="btn btn-line btn-sm" id="pendLoad">불러오기</button></span></h3>
+        <div class="rv-pending" id="pendList"><p style="color:var(--ink-3);font-size:14px">‘불러오기’를 누르면 확인 대기 중인 후기가 보여요.</p></div>
+      </div>
       <form class="adm-card" id="rvForm">
         <h3 id="rvFormTitle">후기 등록</h3>
         <div class="fgrid">
@@ -728,6 +782,7 @@ footer .copy{margin-top:18px;color:#666}
           <label class="fl">브랜치<input id="gBranch" autocomplete="off"></label>
           <label class="fl">파일 경로<input id="gPath" autocomplete="off"></label>
           <label class="fl full">토큰 <span class="hint">이 브라우저에만 저장되고 사이트에는 올라가지 않아요</span><input type="password" id="gToken" autocomplete="off" placeholder="github_pat_…"></label>
+          <label class="fl full">앱스 스크립트 관리자 키 <span class="hint">스크립트의 ADMIN_KEY와 똑같이 · 고객 후기 불러오기에 써요</span><input type="password" id="gKey" autocomplete="off"></label>
         </div>
         <div class="adm-actions">
           <button class="btn btn-dark btn-sm">설정 저장</button>
@@ -988,6 +1043,71 @@ $("#applyForm").onsubmit=async e=>{
   }
   btn.disabled=false; btn.textContent="신청하기";
 };
+/* ---------- 고객 후기 작성 (예매 완료 확인 후) ---------- */
+const scriptUrl = () => { const fm=formMap(S().formLink); return fm&&fm.type==="script" ? fm.action : null; };
+async function callScript(params){
+  const r=await fetch(scriptUrl(),{ method:"POST", body:new URLSearchParams(params) });
+  return r.json();
+}
+const maskName = n => { const s=String(n||"").trim(); return s ? s[0]+"*".repeat(Math.max(1,Math.min(s.length-1,3))) : ""; };
+let cv = { name:"", phone:"", rating:5, imgs:[] };
+function cvStars(){
+  $("#cvStars").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="${n<=cv.rating?"on":""}" data-n="${n}" aria-label="${n}점">★</button>`).join("");
+  $$("#cvStars button").forEach(b=>b.onclick=()=>{ cv.rating=+b.dataset.n; cvStars(); });
+}
+function cvImgPrev(){
+  $("#cvImgPrev").innerHTML=cv.imgs.map((u,i)=>`<div><img src="${esc(u)}" alt=""><button type="button" data-x="${i}" aria-label="사진 빼기">✕</button></div>`).join("");
+  $$("#cvImgPrev [data-x]").forEach(b=>b.onclick=()=>{ cv.imgs.splice(+b.dataset.x,1); cvImgPrev(); });
+  $("#cvImgAdd").hidden = cv.imgs.length>=3;
+}
+function openReview(){
+  cv={ name:"", phone:"", rating:5, imgs:[] };
+  $("#rvStep1").reset(); $("#rvStep2").reset(); $("#cvErr1").textContent=""; $("#cvErr2").textContent="";
+  $("#rvStep1").hidden=false; $("#rvStep2").hidden=true; $("#rvDone").hidden=true;
+  cvStars(); cvImgPrev();
+  $("#rvModal").classList.add("show"); setTimeout(()=>$("#cvName").focus(),50);
+}
+$("#rvStep1").onsubmit=async e=>{
+  e.preventDefault();
+  const name=$("#cvName").value.trim(), digits=$("#cvPhone").value.replace(/[^0-9]/g,"");
+  if(!name||!/^01\d{8,9}$/.test(digits)){ $("#cvErr1").textContent="이름과 연락처를 확인해 주세요."; return; }
+  const phone=digits.replace(/^(\d{3})(\d{3,4})(\d{4})$/,"$1-$2-$3");
+  const b=$("#cvCheck"); b.disabled=true; b.textContent="확인 중…"; $("#cvErr1").textContent="";
+  try{
+    const r=await callScript({ action:"verify", name, phone });
+    if(!r.ok) throw new Error(r.error||"확인하지 못했어요.");
+    cv.name=name; cv.phone=phone;
+    $("#cvShow").innerHTML=r.shows.map(s=>`<option>${esc(s)}</option>`).join("");
+    $("#cvMask").textContent=maskName(name);
+    $("#rvStep1").hidden=true; $("#rvStep2").hidden=false;
+  }catch(err){ $("#cvErr1").textContent = /fetch|network|json/i.test(err.message) ? "지금은 확인할 수 없어요. 잠시 후 다시 시도해 주세요." : err.message; }
+  b.disabled=false; b.textContent="예매 내역 확인";
+};
+$("#cvImgs").onchange=async e=>{
+  const files=[...e.target.files].filter(f=>f.type.startsWith("image/")).slice(0,3-cv.imgs.length); e.target.value="";
+  for(const f of files){ try{ cv.imgs.push(await shrink(f,1200,0.78)); }catch(err){ $("#cvErr2").textContent=err.message; } }
+  cvImgPrev();
+};
+$("#rvStep2").onsubmit=async e=>{
+  e.preventDefault();
+  const text=$("#cvText").value.trim();
+  if(text.length<10 && !cv.imgs.length){ $("#cvErr2").textContent="후기 내용을 10자 이상 적거나 사진을 넣어 주세요."; return; }
+  if(!$("#cvAgree").checked){ $("#cvErr2").textContent="안내 내용에 동의해 주세요."; return; }
+  const params={ action:"review", name:cv.name, phone:cv.phone, show:$("#cvShow").value, rating:cv.rating, text, website:$("#cvWebsite").value };
+  cv.imgs.forEach((u,i)=>params["img"+(i+1)]=u);
+  const b=$("#cvSubmit"); b.disabled=true; b.textContent="보내는 중…"; $("#cvErr2").textContent="";
+  try{
+    const r=await callScript(params);
+    if(!r.ok) throw new Error(r.error||"보내지 못했어요.");
+    $("#rvStep2").hidden=true; $("#rvDone").hidden=false;
+  }catch(err){ $("#cvErr2").textContent = /fetch|network|json/i.test(err.message) ? "보내지 못했어요. 잠시 후 다시 시도해 주세요." : err.message; }
+  b.disabled=false; b.textContent="후기 보내기";
+};
+document.addEventListener("click",e=>{
+  const a=e.target.closest(".js-review"); if(!a || a.closest("#admin")) return;
+  if(scriptUrl()){ e.preventDefault(); openReview(); }
+});
+
 // ‘상담 신청’ 버튼도 사이트 안 신청서로 열기 (연결된 경우)
 document.addEventListener("click",e=>{
   const a=e.target.closest(".js-form"); if(!a || a.closest("#admin")) return;
@@ -1032,7 +1152,7 @@ function renderReviews(){
   $("#rvSummary").innerHTML = `<div class="avg">${avgOf(list)}<small> / 5</small></div>
     <div class="vinfo"><b>${v?esc(v.short)+" 이용 후기":"전체 이용 후기"}</b>${v&&v.note?esc(v.note)+" · ":""}후기 ${list.length}건</div>`;
   if(!list.length){
-    $("#reviewArea").innerHTML = `<div class="review-empty"><h3>${v?esc(v.short)+" 후기를 모으고 있습니다":"후기를 모으고 있습니다"}</h3><p>이용 후 후기를 남겨 주시면 확인 후 이곳에 올려 드립니다.</p><a class="btn btn-line btn-sm" href="${esc(S().reviewForm)}" target="_blank" rel="noopener">후기 작성하기</a></div>`;
+    $("#reviewArea").innerHTML = `<div class="review-empty"><h3>${v?esc(v.short)+" 후기를 모으고 있습니다":"후기를 모으고 있습니다"}</h3><p>이용 후 후기를 남겨 주시면 확인 후 이곳에 올려 드립니다.</p><a class="btn btn-line btn-sm js-review" href="${esc(S().reviewForm)}" target="_blank" rel="noopener">후기 작성하기</a></div>`;
     return;
   }
   $("#reviewArea").innerHTML = `<div class="review-grid">${list.slice(0,rvShown).map(r=>{
@@ -1166,13 +1286,13 @@ function renderShowAdm(){
 // --- 후기 관리
 // 사진: 올리기 전에 가로세로 최대 1400px JPG로 줄여서 용량을 낮춰요
 let rvImgs=[];
-function shrink(file){
+function shrink(file,max=1400,q=0.82){
   return new Promise((ok,no)=>{
     const url=URL.createObjectURL(file), im=new Image();
-    im.onload=()=>{ const k=Math.min(1,1400/Math.max(im.width,im.height)), c=document.createElement("canvas");
+    im.onload=()=>{ const k=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas");
       c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
       const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
-      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg",0.82)); };
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg",q)); };
     im.onerror=()=>{ URL.revokeObjectURL(url); no(new Error("이미지를 읽지 못했어요")); };
     im.src=url;
   });
@@ -1228,6 +1348,51 @@ function renderRvAdm(){
   });
 }
 
+// --- 고객이 보낸 후기 (확인 대기)
+let pend=[];
+const parseShow = s => {
+  const str=String(s||""), i=str.lastIndexOf(" (");
+  const vendor=(S().vendors.find(v=>str.includes(v.key))||S().vendors[0]).key;
+  return { title: i>0 && str.slice(i).includes("오픈") ? str.slice(0,i) : str, vendor };
+};
+function renderPend(){
+  $("#pendList").innerHTML = pend.length ? pend.map((r,i)=>`<div class="rv-pend">
+    <div class="top"><b>${esc(parseShow(r.show).title)}</b><span>${esc(maskName(r.name))} · ${esc(showDate(r.date))} · ${"★".repeat(Math.max(0,Math.min(5,+r.rating||0)))}</span></div>
+    ${r.text?`<p>${esc(r.text)}</p>`:""}
+    ${(r.imgs||[]).length?`<div class="imgs">${r.imgs.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`:""}
+    <div class="acts"><button type="button" class="btn btn-berry btn-sm" data-ok="${i}">승인</button><button type="button" class="btn btn-line btn-sm" data-no="${i}">반려</button></div>
+  </div>`).join("") : `<p style="color:var(--ink-3);font-size:14px">확인 대기 중인 후기가 없어요.</p>`;
+  $$("#pendList [data-ok]").forEach(b=>b.onclick=()=>decide(+b.dataset.ok,true));
+  $$("#pendList [data-no]").forEach(b=>b.onclick=()=>decide(+b.dataset.no,false));
+}
+async function adminCall(params){
+  const url=scriptUrl(), key=gh().key;
+  if(!url) throw new Error("‘링크·사이트 설정’의 신청 받을 주소에 앱스 스크립트 주소를 먼저 넣어 주세요.");
+  if(!key) throw new Error("‘저장 위치’ 탭에 앱스 스크립트 관리자 키를 넣고 설정 저장을 눌러 주세요.");
+  const r=await fetch(url,{ method:"POST", body:new URLSearchParams(Object.assign({key},params)) });
+  const j=await r.json(); if(!j.ok) throw new Error(j.error||"실패했어요."); return j;
+}
+$("#pendLoad").onclick=async()=>{
+  const b=$("#pendLoad"); b.disabled=true; b.textContent="불러오는 중…";
+  try{ const j=await adminCall({ action:"admin_list" }); pend=j.reviews||[]; renderPend(); msg(`확인 대기 후기 ${pend.length}건을 불러왔어요.`); }
+  catch(err){ msg(/fetch|json/i.test(err.message)?"불러오지 못했어요. 스크립트를 새 버전으로 배포했는지 확인해 주세요. (Claude 미리보기에서는 연결이 막혀 있어요)":err.message,true); }
+  b.disabled=false; b.textContent="불러오기";
+};
+async function decide(i,ok){
+  const r=pend[i]; if(!r) return;
+  try{
+    await adminCall({ action:"admin_mark", row:r.row, status: ok?"게시":"반려" });
+    pend.splice(i,1); renderPend();
+    if(ok){
+      const ps=parseShow(r.show);
+      ADM.draft.reviews.push({ vendor:ps.vendor, date:String(r.date).slice(0,10), show:ps.title, seat:"", rating:+r.rating||5,
+                               who:maskName(r.name), text:r.text||"", imgs:(r.imgs||[]).slice(0,3) });
+      if(!ADM.draft.reviews[ADM.draft.reviews.length-1].imgs.length) delete ADM.draft.reviews[ADM.draft.reviews.length-1].imgs;
+      renderRvAdm(); changed("후기를 승인해서 목록에 넣었어요. 예매처·좌석은 ‘수정’에서 바꿀 수 있어요.");
+    } else msg("후기를 반려했어요.");
+  }catch(err){ msg(err.message,true); }
+}
+
 // --- 링크 · 사이트 설정
 function fillSettings(){
   const s=ADM.draft.settings;
@@ -1260,12 +1425,12 @@ $("#cFormLink").oninput=checkFormLink;
 
 // --- GitHub 저장
 function gh(){ return { owner:$("#gOwner").value.trim(), repo:$("#gRepo").value.trim(),
-  branch:$("#gBranch").value.trim()||"main", path:$("#gPath").value.trim()||"data.json", token:$("#gToken").value.trim() }; }
+  branch:$("#gBranch").value.trim()||"main", path:$("#gPath").value.trim()||"data.json", token:$("#gToken").value.trim(), key:$("#gKey").value.trim() }; }
 function loadGh(){
   let s={}; try{ s=JSON.parse(LS.get("tn_gh")||"{}"); }catch(e){}
   const d=GITHUB_DEFAULT;
   $("#gOwner").value=s.owner??d.owner; $("#gRepo").value=s.repo??d.repo; $("#gBranch").value=s.branch??d.branch;
-  $("#gPath").value=s.path??d.path; $("#gToken").value=s.token??"";
+  $("#gPath").value=s.path??d.path; $("#gToken").value=s.token??""; $("#gKey").value=s.key??"";
 }
 $("#ghForm").onsubmit=e=>{ e.preventDefault(); LS.set("tn_gh",JSON.stringify(gh())); msg("저장소 설정을 이 브라우저에 저장했어요."); };
 const apiUrl = c => `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split("/").map(encodeURIComponent).join("/")}`;
