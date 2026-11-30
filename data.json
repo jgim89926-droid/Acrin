@@ -120,6 +120,18 @@
       "rating": 5,
       "who": "김숙자",
       "text": "test"
+    },
+    {
+      "vendor": "인터파크 티켓",
+      "date": "2026-11-30",
+      "show": "test",
+      "seat": "test",
+      "rating": 5,
+      "who": "김숙자",
+      "text": "",
+      "imgs": [
+        "images/reviews/1796049580872-ood45.jpg"
+      ]
     }
   ]
 }
