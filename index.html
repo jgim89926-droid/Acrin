@@ -180,6 +180,19 @@ section.sec.gray{background:var(--bg-2)}
 .rv-summary .vinfo{font-size:13.5px;color:var(--ink-2)}
 .rv-summary .vinfo b{display:block;font-size:16px;color:var(--ink)}
 .rv-more{display:block;margin:20px auto 0}
+.rv-imgs{display:flex;gap:6px;margin:-4px 0 14px}
+.rv-imgs button{width:76px;height:76px;border-radius:4px;overflow:hidden;background:var(--bg-2);flex:none;padding:0}
+.rv-imgs img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.rv-imgs.one button{width:100%;height:200px}
+.lightbox{background:rgba(0,0,0,.88);cursor:zoom-out}
+.lightbox img{max-width:94vw;max-height:90vh;object-fit:contain;border-radius:4px;background:#fff}
+.lb-close{position:fixed;top:16px;right:20px;color:#fff;font-size:24px;width:44px;height:44px}
+.img-prev{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}
+.img-prev:empty{display:none}
+.img-prev div{position:relative;width:88px;height:88px;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.img-prev img{width:100%;height:100%;object-fit:cover;object-position:top}
+.img-prev button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:1}
+.img-add{align-self:flex-start;cursor:pointer}
 @media (max-width:720px){.rv-vendors{grid-template-columns:repeat(3,minmax(0,1fr))}.rv-vendors button:nth-child(4){border-left:0}.rv-vendors button:nth-child(n+4){border-top:1px solid var(--line)}}
 
 /* faq */
@@ -565,6 +578,8 @@ footer .copy{margin-top:18px;color:#666}
 </div>
 
 <!-- 첫 방문 팝업 -->
+<div class="modal lightbox" id="imgView" onclick="closeModal('imgView')"><img id="imgViewImg" alt="후기 사진"><button type="button" class="lb-close" aria-label="닫기">✕</button></div>
+
 <div class="modal" id="eventPopup">
   <div class="modal-box">
     <div class="mb" style="padding:36px 28px;text-align:center">
@@ -641,7 +656,11 @@ footer .copy{margin-top:18px;color:#666}
           <label class="fl">좌석 정보 <span class="hint">(선택)</span><input id="fSeat" placeholder="예: VIP석 2매"></label>
           <label class="fl">별점<select id="fRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
           <label class="fl">작성자 표시<input id="fWho" required placeholder="예: 김**"></label>
-          <label class="fl full">후기 내용<textarea id="fText" required></textarea></label>
+          <label class="fl full">후기 내용 <span class="hint">사진만 올릴 땐 비워도 돼요</span><textarea id="fText"></textarea></label>
+          <div class="fl full">사진 <span class="hint">최대 3장 · 카톡 캡처 등은 이름·번호를 가린 뒤 올려 주세요</span>
+            <div class="img-prev" id="fImgPrev"></div>
+            <label class="btn btn-line btn-sm img-add" id="fImgAdd">+ 사진 추가<input type="file" id="fImgs" accept="image/*" multiple hidden></label>
+          </div>
         </div>
         <div class="adm-actions">
           <button class="btn btn-berry" id="fSubmit">후기 추가</button>
@@ -999,6 +1018,8 @@ const vOf = k => S().vendors.find(v=>v.key===k) || {key:k,short:k,color:"#555",n
 const avgOf = l => l.length ? (l.reduce((a,r)=>a+(+r.rating||0),0)/l.length).toFixed(1) : "-";
 const reviewsSorted = () => DATA.reviews.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 let rvTab="전체", rvShown=6;
+// 사진 주소: 관리자에서 올린 data:image 또는 저장소 안 경로/https만 허용
+const imgsOf = r => (Array.isArray(r.imgs)?r.imgs:[]).filter(u=>/^data:image\/(png|jpe?g|webp|gif);base64,/.test(u)||/^(https:\/\/|[\w.\-\/]+$)/.test(u)).slice(0,3);
 function renderReviews(){
   const tabs=[{key:"전체",short:"전체"}, ...S().vendors];
   $("#rvVendors").innerHTML = tabs.map(v=>{
@@ -1019,12 +1040,14 @@ function renderReviews(){
     return `<div class="rv">
       <div class="rv-top"><span class="stars">${"★".repeat(n)}${"☆".repeat(5-n)}</span><span class="rv-vendor" style="background:${esc(vv.color)}">${esc(vv.short)}</span></div>
       <div class="rv-show" style="margin-top:12px">${esc(r.show)}</div>
-      <p>${esc(r.text)}</p>
+      ${r.text?`<p>${esc(r.text)}</p>`:""}
+      ${imgsOf(r).length?`<div class="rv-imgs ${imgsOf(r).length===1?"one":""}" style="${r.text?"":"margin-top:12px"}">${imgsOf(r).map(u=>`<button type="button" data-full="${esc(u)}" aria-label="사진 크게 보기"><img src="${esc(u)}" alt="후기 사진" loading="lazy"></button>`).join("")}</div>`:""}
       ${r.seat?`<span class="rv-seat">${esc(r.seat)}</span>`:""}
       <div class="rv-meta"><span>${esc(r.who)}</span><span>${esc(showDate(r.date))}</span></div>
     </div>`;}).join("")}</div>
     ${list.length>rvShown?`<button class="btn btn-line btn-sm rv-more" id="rvMore">후기 더 보기 (${list.length-rvShown})</button>`:""}`;
   const more=$("#rvMore"); if(more) more.onclick=()=>{ rvShown+=6; renderReviews(); };
+  $$("#reviewArea [data-full]").forEach(b=>b.onclick=()=>{ $("#imgViewImg").src=b.dataset.full; $("#imgView").classList.add("show"); });
 }
 
 /* ---------- FAQ · 메뉴 ---------- */
@@ -1141,16 +1164,41 @@ function renderShowAdm(){
 }
 
 // --- 후기 관리
+// 사진: 올리기 전에 가로세로 최대 1400px JPG로 줄여서 용량을 낮춰요
+let rvImgs=[];
+function shrink(file){
+  return new Promise((ok,no)=>{
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ const k=Math.min(1,1400/Math.max(im.width,im.height)), c=document.createElement("canvas");
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg",0.82)); };
+    im.onerror=()=>{ URL.revokeObjectURL(url); no(new Error("이미지를 읽지 못했어요")); };
+    im.src=url;
+  });
+}
+function renderImgPrev(){
+  $("#fImgPrev").innerHTML = rvImgs.map((u,i)=>`<div><img src="${esc(u)}" alt=""><button type="button" data-x="${i}" aria-label="사진 빼기">✕</button></div>`).join("");
+  $$("#fImgPrev [data-x]").forEach(b=>b.onclick=()=>{ rvImgs.splice(+b.dataset.x,1); renderImgPrev(); });
+  $("#fImgAdd").hidden = rvImgs.length>=3;
+}
+$("#fImgs").onchange=async e=>{
+  const files=[...e.target.files].filter(f=>f.type.startsWith("image/")).slice(0,3-rvImgs.length);
+  e.target.value="";
+  for(const f of files){ try{ rvImgs.push(await shrink(f)); }catch(err){ msg(err.message,true); } }
+  renderImgPrev();
+};
 function resetRvForm(){
-  ADM.editRv=-1; $("#rvForm").reset(); $("#fDate").value=today();
+  ADM.editRv=-1; $("#rvForm").reset(); $("#fDate").value=today(); rvImgs=[]; renderImgPrev();
   $("#rvFormTitle").textContent="후기 등록"; $("#fSubmit").textContent="후기 추가"; $("#fCancel").hidden=true;
 }
 $("#fCancel").onclick=()=>{ resetRvForm(); renderRvAdm(); };
 $("#rvForm").onsubmit=e=>{
   e.preventDefault();
   const r={ vendor:$("#fVendor").value, date:$("#fDate").value, show:$("#fShow").value.trim(), seat:$("#fSeat").value.trim(),
-            rating:+$("#fRating").value, who:$("#fWho").value.trim(), text:$("#fText").value.trim() };
-  if(!r.date||!r.show||!r.who||!r.text){ msg("날짜·공연명·작성자·내용을 모두 채워 주세요.",true); return; }
+            rating:+$("#fRating").value, who:$("#fWho").value.trim(), text:$("#fText").value.trim(), imgs:rvImgs.slice() };
+  if(!r.imgs.length) delete r.imgs;
+  if(!r.date||!r.show||!r.who||(!r.text&&!r.imgs)){ msg("날짜·공연명·작성자와 함께 내용이나 사진을 넣어 주세요.",true); return; }
   const wasEdit = ADM.editRv>=0;
   if(wasEdit) ADM.draft.reviews[ADM.editRv]=r; else ADM.draft.reviews.push(r);
   resetRvForm(); renderRvAdm(); changed(wasEdit?"후기를 수정했어요.":"후기를 추가했어요.");
@@ -1159,7 +1207,7 @@ function editRv(i){
   const r=ADM.draft.reviews[i]; ADM.editRv=i;
   $("#fVendor").value=r.vendor; $("#fDate").value=/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:today();
   $("#fShow").value=r.show||""; $("#fSeat").value=r.seat||""; $("#fRating").value=r.rating||5;
-  $("#fWho").value=r.who||""; $("#fText").value=r.text||"";
+  $("#fWho").value=r.who||""; $("#fText").value=r.text||""; rvImgs=(r.imgs||[]).slice(); renderImgPrev();
   $("#rvFormTitle").textContent="후기 수정"; $("#fSubmit").textContent="수정 저장"; $("#fCancel").hidden=false;
   renderRvAdm(); $("#rvForm").scrollIntoView({behavior:"smooth"});
 }
@@ -1168,7 +1216,7 @@ function renderRvAdm(){
   $("#rvCount").textContent=`${rows.length}건`;
   $("#rvAdmList").innerHTML = rows.length ? rows.map(({r,i})=>{ const k="r"+i; return `<tr class="${i===ADM.editRv?"editing":""}">
     <td class="nw">${esc(showDate(r.date))}</td><td class="nw">${esc(vOf(r.vendor).short)}</td>
-    <td><b>${esc(r.show)}</b><div class="txt">${esc(r.text)}</div></td>
+    <td><b>${esc(r.show)}</b>${(r.imgs||[]).length?` <span style="font-size:12px;color:var(--berry);font-weight:700">사진 ${r.imgs.length}</span>`:""}<div class="txt">${esc(r.text)}</div></td>
     <td class="nw">${esc(r.who)}</td><td class="nw">${"★".repeat(Math.max(0,Math.min(5,+r.rating||0)))}</td>
     <td class="nw"><button type="button" data-e="${i}">수정</button> <button type="button" class="del ${ADM.armed===k?"armed":""}" data-d="${i}">${ADM.armed===k?"정말 삭제":"삭제"}</button></td>
   </tr>`;}).join("") : `<tr><td colspan="6" class="empty">등록된 후기가 없어요.</td></tr>`;
@@ -1246,13 +1294,28 @@ $("#admPublish").onclick=async()=>{
   if(!c.owner||!c.repo||!c.token){ msg("‘저장 위치’ 탭에서 아이디·저장소·토큰을 넣고 설정 저장을 눌러 주세요.",true); return; }
   b.disabled=true; b.textContent="게시 중…";
   try{
+    // 새로 넣은 사진을 저장소 images/reviews/ 폴더에 먼저 올리고, 후기에는 파일 경로만 남겨요
+    const dir = c.path.includes("/") ? c.path.slice(0,c.path.lastIndexOf("/")+1) : "";
+    const pending = [];
+    ADM.draft.reviews.forEach(r=>(r.imgs||[]).forEach((u,j)=>{ if(/^data:image\//.test(u)) pending.push([r,j]); }));
+    let n=0;
+    for(const [r,j] of pending){
+      n++; b.textContent=`사진 올리는 중 ${n}/${pending.length}…`;
+      const name=`images/reviews/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+      const ir=await fetch(apiUrl(Object.assign({},c,{path:dir+name})),{ method:"PUT",
+        headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+c.token,"Content-Type":"application/json"},
+        body:JSON.stringify({ message:"후기 사진 추가", content:r.imgs[j].split(",")[1], branch:c.branch }) });
+      if(!ir.ok) throw new Error("사진 올리기 실패 ("+ir.status+")");
+      r.imgs[j]=name;
+    }
+    b.textContent="게시 중…";
     const {sha}=await ghGet(c);
     const body={ message:`사이트 내용 업데이트 (공연 ${ADM.draft.shows.length} · 후기 ${ADM.draft.reviews.length})`,
                  content:b64e(JSON.stringify(ADM.draft,null,2)), branch:c.branch };
     if(sha) body.sha=sha;
     const res=await fetch(apiUrl(c),{ method:"PUT", headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+c.token,"Content-Type":"application/json"}, body:JSON.stringify(body) });
     if(!res.ok) throw new Error("게시 실패 ("+res.status+")");
-    clearDirty(); msg("게시했어요. 1~2분 뒤 사이트에 반영돼요.");
+    clearDirty(); renderRvAdm(); msg("게시했어요. 1~2분 뒤 사이트에 반영돼요.");
   }catch(err){ msg(err.message+" — 토큰 권한(Contents 읽기·쓰기)과 저장소 정보를 확인해 주세요. Claude 미리보기 화면에서는 GitHub 연결이 막혀 있어 실제 사이트에서만 게시돼요.",true); }
   b.disabled=false; b.textContent="사이트에 게시";
 };
