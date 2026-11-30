@@ -2,7 +2,7 @@
   "settings": {
     "googleForm": "https://forms.gle/여기에-구글폼-주소",
     "kakao": "http://pf.kakao.com/_MWUBX",
-    "x": "https://x.com/여기에-아이디",
+    "x": "https://x.com/Acrin_Ticket",
     "reviewForm": "https://forms.gle/여기에-후기작성-구글폼-주소",
     "formLink": "https://script.google.com/macros/s/AKfycbzrLB3NUNTxEPHK6fcWjraZar_k2JF9WptogbwdB6YMbrlsq7IcLyRhewdwq0JZxazXZQ/exec",
     "maxPerRound": 15,
@@ -111,5 +111,15 @@
       "tags": []
     }
   ],
-  "reviews": []
+  "reviews": [
+    {
+      "vendor": "인터파크 티켓",
+      "date": "2026-11-30",
+      "show": "test",
+      "seat": "test",
+      "rating": 5,
+      "who": "김숙자",
+      "text": "test"
+    }
+  ]
 }
