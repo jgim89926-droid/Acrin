@@ -951,13 +951,21 @@ $("#applyForm").onsubmit=async e=>{
   }
   const btn=$("#aSubmit"); btn.disabled=true; btn.textContent="보내는 중…";
   try{
-    await fetch(fm.action,{ method:"POST", mode:"no-cors", body });
+    if(fm.type==="script"){
+      let res;
+      try{ const r=await fetch(fm.action,{ method:"POST", body }); res=await r.json(); }
+      catch(e1){ await fetch(fm.action,{ method:"POST", mode:"no-cors", body }); res={ok:true}; }   // 응답을 못 읽는 환경이면 보내기만
+      if(!res.ok) throw new Error(res.error||"접수하지 못했어요.");
+      if(res.telegram===false) console.warn("[아크린 티켓] 텔레그램 알림 실패:", res.telegramError);
+    } else {
+      await fetch(fm.action,{ method:"POST", mode:"no-cors", body });
+    }
     $("#applyForm").hidden=true; $("#applyDone").hidden=false; $("#aHead").textContent="신청 완료";
     $("#aDoneNick").textContent = v.kakao || v.name;
     $("#aDoneSum").innerHTML = [["공연",v.show],["이름",v.name],["연락처",phoneFmt],["매수",v.qty+"매"],["희망 좌석",v.seat||"-"]]
       .map(([k,val])=>`<div><span>${k}</span><span>${esc(val)}</span></div>`).join("");
   }catch(err){
-    $("#aErr").innerHTML=`전송하지 못했어요. 잠시 후 다시 시도하시거나 <a href="${esc(S().googleForm)}" target="_blank" rel="noopener" style="text-decoration:underline">구글 폼으로 신청</a>해 주세요.`;
+    $("#aErr").innerHTML=`${err&&err.message&&!/fetch/i.test(err.message)?esc(err.message)+" ":""}전송하지 못했어요. 잠시 후 다시 시도하시거나 <a href="${esc(S().googleForm)}" target="_blank" rel="noopener" style="text-decoration:underline">구글 폼으로 신청</a>해 주세요.`;
   }
   btn.disabled=false; btn.textContent="신청하기";
 };
