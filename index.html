@@ -545,6 +545,7 @@ footer .copy{margin-top:18px;color:#666}
         <label class="fl full">희망 회차 · 좌석<input id="aSeat" placeholder="예: 1/17(토) · VIP석 1순위, R석 2순위"></label>
         <label class="fl full">요청사항 <span class="hint">(선택)</span><textarea id="aMemo" style="min-height:70px"></textarea></label>
       </div>
+      <input type="text" id="aWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <label class="agree"><input type="checkbox" id="mAgree"><span>[필수] 이용 안내 및 개인정보 수집·이용에 동의합니다.<small>수집 항목: 이름, 연락처, 카카오톡 닉네임 · 목적: 예매 상담·진행 · 보관: 진행 완료 후 파기</small></span></label>
       <p class="a-err" id="aErr"></p>
       <div class="mf">
@@ -666,16 +667,16 @@ footer .copy{margin-top:18px;color:#666}
       </div>
       <div class="adm-card">
         <h3>사이트에서 바로 신청 <small>‘접수하기’를 누르면 사이트 안 신청서가 열려요</small></h3>
-        <label class="fl">구글 폼 ‘미리 채워진 링크’<input id="cFormLink" type="url" placeholder="https://docs.google.com/forms/d/e/…/viewform?usp=pp_url&entry.…"></label>
+        <label class="fl">신청 받을 주소 <span class="hint">앱스 스크립트 웹 앱 주소 (…/exec) 또는 구글 폼 미리 채워진 링크</span><input id="cFormLink" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
         <div class="link-check" id="cFormCheck"></div>
-        <details style="margin-top:10px;font-size:13px;color:var(--ink-2)"><summary style="cursor:pointer;font-weight:700">연결 방법</summary>
+        <details style="margin-top:10px;font-size:13px;color:var(--ink-2)"><summary style="cursor:pointer;font-weight:700">연결 방법 (앱스 스크립트)</summary>
           <ol style="padding-left:18px;margin-top:8px;line-height:1.8">
-            <li>지금 쓰시는 상담 구글 폼 편집 화면 → 오른쪽 위 ⋮ → <b>미리 채워진 링크 받기</b></li>
-            <li>각 질문 답 칸에 정확히 이렇게 적기: <b>이름 · 연락처 · 카카오톡 · 공연 · 좌석 · 매수 · 요청사항</b> (이름·연락처는 필수, 없는 질문은 비워 두기)</li>
-            <li><b>링크 가져오기 → 링크 복사</b> 후 위 칸에 붙여 넣고 ‘설정 적용’</li>
-            <li>구글 폼 질문은 ‘단답형’·‘장문형’으로 두고, 필수 체크는 이름·연락처만 남겨 주세요.</li>
+            <li>신청을 쌓을 구글 시트를 하나 만들고 <b>확장 프로그램 → Apps Script</b></li>
+            <li><b>신청접수_앱스스크립트.gs</b> 코드를 붙여 넣고 봇 토큰·채팅 ID 입력 → <b>테스트알림</b> 실행</li>
+            <li><b>배포 → 새 배포 → 웹 앱</b> · 실행 사용자 <b>나</b> · 액세스 <b>모든 사용자</b> → 배포</li>
+            <li>나온 <b>…/exec</b> 주소를 위 칸에 붙여 넣고 ‘설정 적용’ → ‘사이트에 게시’</li>
           </ol>
-          <p style="margin-top:6px">비워 두면 예전처럼 구글 폼 페이지로 이동해요. 신청 내용은 구글 폼 응답으로 쌓이고, 연결해 둔 텔레그램 알림도 그대로 와요.</p>
+          <p style="margin-top:6px">비워 두면 신청서에서 ‘구글 폼으로 신청하기’ 안내가 떠요.</p>
         </details>
       </div>
       <div class="adm-card">
@@ -893,17 +894,19 @@ function tickCountdown(){
 }
 
 /* ---------- 접수 신청서 (사이트 안에서 바로 신청) ----------
-   구글 폼 ‘미리 채워진 링크’의 각 질문 값을 아래 이름으로 채워 두면
-   신청 내용이 그 구글 폼으로 바로 들어갑니다 (텔레그램 알림 연동도 그대로 동작). */
+   관리자 설정의 ‘신청 받을 주소’에 넣은 곳으로 보냅니다.
+   ① 앱스 스크립트 웹 앱 주소(script.google.com/macros/s/…/exec) — 구글 시트 기록 + 텔레그램 알림 (추천)
+   ② 구글 폼 ‘미리 채워진 링크’ — 구글 폼 응답으로 들어감 */
 const FORM_FIELDS = ["이름","연락처","카카오톡","공연","좌석","매수","요청사항"];
 function formMap(link){
   try{
     const u=new URL(String(link||"").trim());
+    if(u.hostname==="script.google.com" && /^\/macros\/s\/[^/]+\/exec$/.test(u.pathname)) return { type:"script", action:u.origin+u.pathname };
     if(!/docs\.google\.com$/.test(u.hostname) || !/\/forms\//.test(u.pathname)) return null;
     const map={};
     u.searchParams.forEach((v,k)=>{ if(k.startsWith("entry.")) map[v.trim()]=k; });
     if(!map["이름"] || !map["연락처"]) return null;
-    return { action:u.origin+u.pathname.replace(/\/viewform.*$/,"/formResponse"), map };
+    return { type:"form", action:u.origin+u.pathname.replace(/\/viewform.*$/,"/formResponse"), map };
   }catch(e){ return null; }
 }
 let applyIdx = null;
@@ -940,7 +943,12 @@ $("#applyForm").onsubmit=async e=>{
   const phoneFmt=v.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,"$1-$2-$3");
   const vals={ "이름":v.name, "연락처":phoneFmt, "카카오톡":v.kakao, "공연":v.show, "좌석":v.seat, "매수":v.qty, "요청사항":v.memo };
   const body=new URLSearchParams();
-  Object.entries(vals).forEach(([k,val])=>{ if(fm.map[k]) body.append(fm.map[k], val); });
+  if(fm.type==="script"){
+    Object.entries({ name:v.name, phone:phoneFmt, kakao:v.kakao, show:v.show, seat:v.seat, qty:v.qty, memo:v.memo,
+                     website:$("#aWebsite").value, page:location.href.split("#")[0] }).forEach(([k,val])=>body.append(k,val));
+  } else {
+    Object.entries(vals).forEach(([k,val])=>{ if(fm.map[k]) body.append(fm.map[k], val); });
+  }
   const btn=$("#aSubmit"); btn.disabled=true; btn.textContent="보내는 중…";
   try{
     await fetch(fm.action,{ method:"POST", mode:"no-cors", body });
@@ -1188,7 +1196,8 @@ $("#setForm").onsubmit=e=>{
 function checkFormLink(){
   const v=$("#cFormLink").value.trim(), fm=formMap(v), box=$("#cFormCheck");
   if(!v){ box.innerHTML=`<span class="no">연결 안 됨 — 접수하기를 누르면 구글 폼 페이지로 이동해요.</span>`; return; }
-  if(!fm){ box.innerHTML=`<span style="color:var(--berry)">인식하지 못했어요. 구글 폼 ‘미리 채워진 링크’인지, 이름·연락처 칸에 ‘이름’, ‘연락처’라고 적었는지 확인해 주세요.</span>`; return; }
+  if(!fm){ box.innerHTML=`<span style="color:var(--berry)">인식하지 못했어요. 앱스 스크립트는 ‘배포 → 웹 앱’ 주소(…/exec로 끝나는 주소)를, 구글 폼은 ‘미리 채워진 링크’를 넣어 주세요.</span>`; return; }
+  if(fm.type==="script"){ box.innerHTML=`<span class="ok">✓ 앱스 스크립트 웹 앱 주소예요. 신청이 구글 시트에 쌓이고 텔레그램으로 알림이 가요.</span>`; return; }
   box.innerHTML = FORM_FIELDS.map(f=>fm.map[f]?`<span class="ok">✓ ${f}</span>`:`<span class="no">– ${f}</span>`).join(" &nbsp; ");
 }
 $("#cFormLink").oninput=checkFormLink;
