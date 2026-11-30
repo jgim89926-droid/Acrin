@@ -1,7 +1,7 @@
 {
   "settings": {
     "googleForm": "https://forms.gle/여기에-구글폼-주소",
-    "kakao": "https://open.kakao.com/여기에-카카오톡-주소",
+    "kakao": "http://pf.kakao.com/_MWUBX",
     "x": "https://x.com/여기에-아이디",
     "reviewForm": "https://forms.gle/여기에-후기작성-구글폼-주소",
     "formLink": "https://script.google.com/macros/s/AKfycby4KI9Pk-grr2ur3khtyUypPrLEo4PJZnX2h_1m3qqKTqc-6rkWbJHfJRL5-6mxs249dg/exec",
@@ -13,10 +13,10 @@
     },
     "biz": {
       "name": "아크린 티켓",
-      "ceo": "OOO",
-      "bizNo": "000-00-00000",
+      "ceo": "김광석",
+      "bizNo": "190-06-03622",
       "salesNo": "제0000-서울OO-0000호",
-      "address": "서울특별시 OO구 OO로 00",
+      "address": "서울특별시 강북구 도봉로87길 52(수유동)",
       "email": "hello@example.com"
     },
     "vendors": [
